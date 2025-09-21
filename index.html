@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable Generator</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cae;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-image: url(https://thumbs.dreamstime.com/b/abstract-technology-background-vector-illustration-eps-global-colors-futuristic-high-speed-digital-blue-color-345489485.jpg);
+            background-size:cover;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .app-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .app-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .output-section {
+            flex: 2;
+            min-width: 500px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--secondary);
+        }
+
+        .generate-btn {
+            background-color: var(--success);
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+        }
+
+        .generate-btn:hover {
+            background-color: #218838;
+        }
+
+        .subject-list {
+            margin-top: 20px;
+        }
+
+        .subject-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: var(--light);
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .delete-btn {
+            background-color: var(--accent);
+            padding: 5px 10px;
+        }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            table-layout: fixed;
+        }
+
+        .timetable th,
+        .timetable td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            word-wrap: break-word;
+        }
+
+        .timetable th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .timetable tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        .time-slot {
+            font-weight: 600;
+            background-color: var(--secondary);
+            color: white;
+            width: 100px;
+        }
+
+        .break-cell {
+            background-color: #ffe6e6;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .print-btn {
+            background-color: #6c757d;
+        }
+
+        .print-btn:hover {
+            background-color: #5a6268;
+        }
+
+        .classroom-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .app-content {
+                flex-direction: column;
+            }
+
+            .input-section,
+            .output-section {
+                min-width: 100%;
+            }
+
+            .timetable {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Automated Timetable Generator</h1>
+            <p class="app-description"> optimized timetables for schools and institutions</p>
+        </header>
+
+        <div class="app-content">
+            <div class="input-section">
+                <h2>Input Details</h2>
+
+                <div class="classroom-option">
+                    <input type="checkbox" id="include-classroom">
+                    <label for="include-classroom">Include Classroom</label>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" placeholder="e.g., Mathematics">
+                </div>
+
+                <div class="form-group">
+                    <label for="teacher">Teacher</label>
+                    <input type="text" id="teacher" placeholder="e.g., teacher...">
+                </div>
+
+                <div class="form-group classroom-field" style="display: none;">
+                    <label for="classroom">Classroom</label>
+                    <input type="text" id="classroom" placeholder="e.g., Room 101">
+                </div>
+
+                <div class="form-group">
+                    <label for="hours">Hours per Week</label>
+                    <input type="number" id="hours" min="1" max="10" value="3">
+                </div>
+
+                <button id="add-subject">Add Subject</button>
+
+                <div class="subject-list">
+                    <h3>Subjects Added</h3>
+                    <div id="subjects-container"></div>
+                </div>
+
+                <button class="generate-btn" id="generate-btn">Generate Timetable</button>
+            </div>
+
+            <div class="output-section">
+                <h2>Generated Timetable</h2>
+
+                <div class="controls">
+                    <button class="print-btn" id="print-btn">Print Timetable</button>
+                    <button id="clear-btn">Clear All</button>
+                </div>
+
+                <div id="timetable-container">
+                    <table class="timetable">
+                        <thead>
+                            <tr>
+                                <th>Time/Day</th>
+                                <th>Monday</th>
+                                <th>Tuesday</th>
+                                <th>Wednesday</th>
+                                <th>Thursday</th>
+                                <th>Friday</th>
+                                <th>Saturday</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Timetable will be generated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const subjects = [];
+            const addSubjectBtn = document.getElementById('add-subject');
+            const generateBtn = document.getElementById('generate-btn');
+            const printBtn = document.getElementById('print-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const subjectsContainer = document.getElementById('subjects-container');
+            const timetableBody = document.querySelector('.timetable tbody');
+            const includeClassroomCheckbox = document.getElementById('include-classroom');
+            const classroomField = document.querySelector('.classroom-field');
+
+            // Time slots for the timetable
+            const timeSlots = [
+                '10:30-11:30',
+                '11:30-12:30',
+                '12:30 - 1:00', // Break
+                '1:00 - 2:00',
+                '2:00 - 3:00',
+                '3:00 - 4:00',
+                '4:00- 5:00'
+            ];
+
+            // Toggle classroom field visibility
+            includeClassroomCheckbox.addEventListener('change', function () {
+                classroomField.style.display = this.checked ? 'block' : 'none';
+                if (!this.checked) {
+                    document.getElementById('classroom').value = '';
+                }
+            });
+
+            // Initialize timetable with time slots
+            function initializeTimetable() {
+                timetableBody.innerHTML = '';
+
+                for (let i = 0; i < timeSlots.length; i++) {
+                    const row = document.createElement('tr');
+
+                    // Add time slot cell
+                    const timeCell = document.createElement('td');
+                    timeCell.textContent = timeSlots[i];
+                    timeCell.className = 'time-slot';
+                    row.appendChild(timeCell);
+
+                    // Add cells for each day (including Saturday)
+                    for (let j = 0; j < 6; j++) {
+                        const cell = document.createElement('td');
+
+                        // Mark break time
+                        if (timeSlots[i].includes('12:30 - 1:00')) {
+                            cell.textContent = 'BREAK';
+                            cell.className = 'break-cell';
+                        } else {
+                            cell.textContent = '-';
+                        }
+
+                        row.appendChild(cell);
+                    }
+
+                    timetableBody.appendChild(row);
+                }
+            }
+
+            // Add subject to the list
+            addSubjectBtn.addEventListener('click', function () {
+                const subject = document.getElementById('subject').value;
+                const teacher = document.getElementById('teacher').value;
+                const hours = parseInt(document.getElementById('hours').value);
+                const includeClassroom = includeClassroomCheckbox.checked;
+                const classroom = includeClassroom ? document.getElementById('classroom').value : '';
+
+                if (subject && teacher && hours) {
+                    if (includeClassroom && !classroom) {
+                        alert('Please enter a classroom or uncheck the classroom option');
+                        return;
+                    }
+
+                    subjects.push({ subject, teacher, hours, classroom });
+                    updateSubjectsList();
+
+                    // Clear input fields
+                    document.getElementById('subject').value = '';
+                    document.getElementById('teacher').value = '';
+                    document.getElementById('hours').value = '3';
+                    if (includeClassroom) {
+                        document.getElementById('classroom').value = '';
+                    }
+                } else {
+                    alert('Please fill all required fields');
+                }
+            });
+
+            // Update the subjects list UI
+            function updateSubjectsList() {
+                subjectsContainer.innerHTML = '';
+
+                subjects.forEach((item, index) => {
+                    const subjectItem = document.createElement('div');
+                    subjectItem.className = 'subject-item';
+
+                    let details = `<strong>${item.subject}</strong> (${item.teacher})`;
+                    if (item.classroom) {
+                        details += ` - ${item.classroom}`;
+                    }
+
+                    subjectItem.innerHTML = `
+                        <div>
+                            ${details}
+                        </div>
+                        <div>
+                            ${item.hours} hours/week
+                            <button class="delete-btn" data-index="${index}">Delete</button>
+                        </div>
+                    `;
+
+                    subjectsContainer.appendChild(subjectItem);
+                });
+
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', function () {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        subjects.splice(index, 1);
+                        updateSubjectsList();
+                    });
+                });
+            }
+
+            // Generate timetable
+            generateBtn.addEventListener('click', function () {
+                if (subjects.length === 0) {
+                    alert('Please add at least one subject');
+                    return;
+                }
+
+                initializeTimetable();
+                generateTimetable();
+            });
+
+            // Generate the timetable based on subjects
+            function generateTimetable() {
+                // Clear previous content (except break times)
+                const cells = document.querySelectorAll('.timetable td:not(.break-cell)');
+                cells.forEach(cell => {
+                    if (!cell.classList.contains('time-slot') && !cell.classList.contains('break-cell')) {
+                        cell.textContent = '-';
+                    }
+                });
+
+                // For each subject, place it in the timetable
+                subjects.forEach(item => {
+                    let hoursPlaced = 0;
+
+                    while (hoursPlaced < item.hours) {
+                        // Find a random available cell (not break time)
+                        // Now includes Saturday (days 1-6)
+                        const day = Math.floor(Math.random() * 6) + 1; // 1-6 (skip time column)
+                        let period;
+
+                        // Avoid break period (index 2)
+                        do {
+                            period = Math.floor(Math.random() * timeSlots.length);
+                        } while (period === 2);
+
+                        // Get the cell
+                        const row = timetableBody.rows[period];
+                        const cell = row.cells[day];
+
+                        // If cell is empty, place the subject
+                        if (cell.textContent === '-') {
+                            let displayText = `${item.subject} (${item.teacher})`;
+                            if (item.classroom) {
+                                displayText += `\n${item.classroom}`;
+                            }
+                            cell.textContent = displayText;
+                            hoursPlaced++;
+                        }
+                    }
+                });
+            }
+
+            // Print timetable
+            printBtn.addEventListener('click', function () {
+                window.print();
+            });
+
+            // Clear all subjects
+            clearBtn.addEventListener('click', function () {
+                subjects.length = 0;
+                updateSubjectsList();
+                initializeTimetable();
+            });
+
+            // Initialize the timetable on page load
+            initializeTimetable();
+        });
+    </script>
+</body>
+
+</html>
